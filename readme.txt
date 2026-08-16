@@ -1,121 +1,143 @@
 === ilGhera Contributo RAEE for WooCommerce ===
-Contributors: ghera74
+Contributors: ilghera
 Donate link: https://www.ilghera.com/
-Tags: woocommerce, raee, weee, eco-fee, electronic waste, italy
+Tags: woocommerce, raee, weee, eco-contributo, rifiuti elettronici
 Requires at least: 6.0
-Tested up to: 6.9
+Tested up to: 7.0
 Requires PHP: 8.0
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Manage RAEE eco-fee (Waste Electrical and Electronic Equipment) for WooCommerce, compliant with Italian regulations.
+Gestione dell'eco-contributo RAEE (Rifiuti di Apparecchiature Elettriche ed Elettroniche) per WooCommerce, conforme alla normativa italiana.
 
 == Description ==
 
-**ilGhera Contributo RAEE for WooCommerce** is the plugin that allows you to easily and automatically manage the RAEE eco-fee in your WooCommerce store, in compliance with Italian regulations (D.Lgs. 49/2014).
+**ilGhera Contributo RAEE for WooCommerce** è il plugin che ti permette di gestire in modo semplice e automatico l'eco-contributo RAEE nel tuo negozio WooCommerce, in conformità con la normativa italiana (D.Lgs. 49/2014).
 
-= Main Features =
+= Caratteristiche principali =
 
-* **RAEE Categories (R1-R5)** - Full support for all RAEE categories
-* **Preloaded Rates** - Erion rates already configured and ready to use
-* **Automatic Calculation** - The eco-fee is automatically calculated in cart and checkout
-* **Product Metabox** - Dedicated tab in product settings to assign category and rate
-* **Customizable Rates** - Ability to override the rate for individual products
-* **Bulk Actions** - Quick assignment of RAEE category to multiple products
-* **HPOS Compatible** - Full support for WooCommerce High-Performance Order Storage
+* **Categorie RAEE (R1-R5)** - Supporto completo per tutte le categorie RAEE
+* **Tariffe precaricate** - Tariffe Erion già configurate e pronte all'uso
+* **Calcolo automatico** - L'eco-contributo viene calcolato automaticamente nel carrello e checkout
+* **Metabox prodotto** - Tab dedicata nelle impostazioni prodotto per assegnare categoria e tariffa
+* **Tariffe personalizzabili** - Possibilità di sovrascrivere la tariffa per singolo prodotto
+* **Ritiro 1:1** - Gestione della richiesta di ritiro gratuito del vecchio apparecchio
+* **Bulk actions** - Assegnazione rapida della categoria RAEE a più prodotti
+* **HPOS compatibile** - Pieno supporto per High-Performance Order Storage di WooCommerce
+* **Email di notifica** - Notifica automatica per le richieste di ritiro 1:1
 
-= Supported RAEE Categories =
+= Categorie RAEE supportate =
 
-* **R1** - Cooling and climate (refrigerators, freezers, air conditioners)
-* **R2** - Large appliances (washing machines, dishwashers, ovens)
-* **R3** - TV and monitors (televisions, monitors, displays)
-* **R4** - Small appliances and electronics (small appliances, PCs, phones)
-* **R5** - Lighting sources (lamps, fluorescent tubes)
+* **R1** - Freddo e clima (frigoriferi, congelatori, condizionatori)
+* **R2** - Grandi bianchi (lavatrici, lavastoviglie, forni)
+* **R3** - TV e monitor (televisori, monitor, display)
+* **R4** - PED e elettronica (piccoli elettrodomestici, PC, telefoni)
+* **R5** - Sorgenti luminose (lampade, tubi fluorescenti)
 
-= Documentation =
+= Versione Premium =
 
-Visit the [complete documentation](https://www.ilghera.com/documentation/ilghera-contributo-raee-for-woocommerce/) for detailed guides on using the plugin.
+La [versione Premium](https://www.ilghera.com/product/ilghera-contributo-raee-for-woocommerce/) include funzionalità aggiuntive:
 
-= Support =
+* Import/Export CSV delle tariffe
+* Report per dichiarazioni ai consorzi
+* Export PDF dei report
+* Tracking delle richieste di ritiro
+* Dashboard con statistiche
+* Bulk edit avanzato
+* Supporto prioritario
 
-For assistance, visit the [support forum](https://wordpress.org/support/plugin/ilghera-contributo-raee-for-woocommerce/) or contact us at [ilghera.com](https://www.ilghera.com/support/).
+= Documentazione =
+
+Visita la [documentazione completa](https://www.ilghera.com/documentation/ilghera-contributo-raee-for-woocommerce/) per guide dettagliate sull'utilizzo del plugin.
+
+= Supporto =
+
+Per assistenza, visita il [forum di supporto](https://wordpress.org/support/plugin/ilghera-contributo-raee-for-woocommerce/) o contattaci su [ilghera.com](https://www.ilghera.com/support/).
 
 == Installation ==
 
-= Automatic Installation =
+= Installazione automatica =
 
-1. Go to **Plugins > Add New** in the WordPress admin panel
-2. Search for "ilGhera Contributo RAEE for WooCommerce"
-3. Click **Install Now** and then **Activate**
+1. Vai su **Plugin > Aggiungi nuovo** nel pannello di amministrazione WordPress
+2. Cerca "ilGhera Contributo RAEE for WooCommerce"
+3. Clicca su **Installa ora** e poi su **Attiva**
 
-= Manual Installation =
+= Installazione manuale =
 
-1. Download the plugin ZIP file
-2. Go to **Plugins > Add New > Upload Plugin**
-3. Select the ZIP file and click **Install Now**
-4. Activate the plugin
+1. Scarica il file ZIP del plugin
+2. Vai su **Plugin > Aggiungi nuovo > Carica plugin**
+3. Seleziona il file ZIP e clicca **Installa ora**
+4. Attiva il plugin
 
-= Configuration =
+= Configurazione =
 
-1. Go to **WooCommerce > Contributo RAEE**
-2. Configure general settings
-3. Check the preloaded rates
-4. Assign RAEE categories to your products
+1. Vai su **WooCommerce > Contributo RAEE**
+2. Configura le impostazioni generali
+3. Verifica le tariffe precaricate
+4. Assegna le categorie RAEE ai tuoi prodotti
 
 == Frequently Asked Questions ==
 
-= What is the RAEE eco-fee? =
+= Cos'è l'eco-contributo RAEE? =
 
-The RAEE eco-fee is a mandatory environmental contribution intended to finance the collection, treatment, and recycling of Waste Electrical and Electronic Equipment (WEEE). It is required by Italian regulations implementing European directives.
+L'eco-contributo RAEE è un contributo ambientale obbligatorio destinato a finanziare la raccolta, il trattamento e il riciclo dei Rifiuti di Apparecchiature Elettriche ed Elettroniche (RAEE). È previsto dalla normativa italiana in attuazione delle direttive europee.
 
-= Do I need to show the eco-fee separately? =
+= Devo mostrare l'eco-contributo separatamente? =
 
-Yes, according to Italian regulations (D.Lgs. 49/2014), the RAEE eco-fee must be visible and separate from the product price at the time of purchase.
+Sì, secondo la normativa italiana (D.Lgs. 49/2014), l'eco-contributo RAEE deve essere visibile e separato dal prezzo del prodotto al momento dell'acquisto.
 
-= What is 1:1 takeback? =
+= Cos'è il ritiro 1:1? =
 
-The 1:1 takeback is a consumer right provided by D.Lgs. 49/2014. When purchasing a new electrical appliance, the customer can request free pickup of the old equivalent appliance.
+Il ritiro 1:1 è un diritto del consumatore previsto dal D.Lgs. 49/2014. Al momento dell'acquisto di un nuovo apparecchio elettrico, il cliente può richiedere il ritiro gratuito del vecchio apparecchio equivalente.
 
-= Are the rates already configured? =
+= Le tariffe sono già configurate? =
 
-Yes, the plugin comes with preloaded Erion rates.
+Sì, il plugin viene fornito con le tariffe Erion precaricate. Puoi modificarle o aggiungerne di nuove dalla pagina delle impostazioni.
 
-= Can I set a different rate for a single product? =
+= Posso impostare una tariffa diversa per un singolo prodotto? =
 
-Yes, in the RAEE tab of the product settings you can enter a custom rate that will override the default category rate.
+Sì, nella scheda RAEE delle impostazioni prodotto puoi inserire una tariffa personalizzata che sovrascriverà quella predefinita della categoria.
 
-= Is the plugin compatible with HPOS? =
+= Il plugin è compatibile con HPOS? =
 
-Yes, the plugin is fully compatible with WooCommerce High-Performance Order Storage (HPOS).
+Sì, il plugin è pienamente compatibile con High-Performance Order Storage (HPOS) di WooCommerce.
 
-= Can I exclude a product from the eco-fee? =
+= Posso escludere un prodotto dall'eco-contributo? =
 
-Yes, you can mark a product as "Exempt from eco-fee" in the product settings.
+Sì, puoi marcare un prodotto come "Esente da eco-contributo" nelle impostazioni del prodotto.
 
 == Screenshots ==
 
-1. General settings page
-2. RAEE rates management
-3. RAEE tab in product settings
-4. Eco-fee visible in checkout
-5. 1:1 takeback option in checkout
-6. RAEE details in admin order
-7. RAEE column in products list
-8. Bulk action for category assignment
+1. Pagina impostazioni generali
+2. Gestione tariffe RAEE
+3. Tab RAEE nelle impostazioni prodotto
+4. Eco-contributo visibile nel checkout
+5. Opzione ritiro 1:1 nel checkout
+6. Dettagli RAEE nell'ordine admin
+7. Colonna RAEE nella lista prodotti
+8. Bulk action per assegnazione categoria
 
 == Changelog ==
 
+= 1.0.1 =
+Release Date: 13 August 2026
+
+    * Compatibility: WordPress 7.0
+    * Compatibility: WooCommerce 11.0.1
+
 = 1.0.0 =
-* First public release
-* Support for RAEE categories R1-R5
-* Preloaded Erion rates
-* Automatic eco-fee calculation
-* Product metabox with RAEE tab
-* Bulk actions for category assignment
-* HPOS compatibility
+* Prima versione pubblica
+* Supporto categorie RAEE R1-R5
+* Tariffe Erion precaricate
+* Calcolo automatico eco-contributo
+* Metabox prodotto con tab RAEE
+* Gestione ritiro 1:1
+* Bulk actions per assegnazione categoria
+* Compatibilità HPOS
+* Email notifica ritiro
 
 == Upgrade Notice ==
 
 = 1.0.0 =
-First version of the plugin.
+Prima versione del plugin.

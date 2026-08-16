@@ -168,9 +168,10 @@ class ICRFW_Install {
 	private static function set_default_options() {
 		$defaults = array(
 			'icrfw-enabled'          => 1,
-			'icrfw-fee-label'        => __( 'Eco-contributo RAEE', 'ilghera-contributo-raee-for-woocommerce' ),
+			'icrfw-fee-label'        => __( 'Eco-contributo RAEE', 'icrfw' ),
 			'icrfw-fee-taxable'      => 'no',
 			'icrfw-takeback-enabled' => 1,
+			'icrfw-takeback-email'   => get_option( 'admin_email' ),
 		);
 
 		foreach ( $defaults as $key => $value ) {

@@ -1,0 +1,128 @@
+[
+	{
+		"category": "R1",
+		"subcategory": "Frigoriferi domestici",
+		"description": "Frigoriferi, congelatori, apparecchi per il condizionamento",
+		"rate": 8.50,
+		"unit": "piece",
+		"consortium": "erion",
+		"effective_date": "2024-01-01"
+	},
+	{
+		"category": "R1",
+		"subcategory": "Condizionatori portatili",
+		"description": "Condizionatori d'aria portatili",
+		"rate": 6.00,
+		"unit": "piece",
+		"consortium": "erion",
+		"effective_date": "2024-01-01"
+	},
+	{
+		"category": "R2",
+		"subcategory": "Lavatrici",
+		"description": "Lavatrici, lavasciuga, lavastoviglie",
+		"rate": 5.50,
+		"unit": "piece",
+		"consortium": "erion",
+		"effective_date": "2024-01-01"
+	},
+	{
+		"category": "R2",
+		"subcategory": "Forni e piani cottura",
+		"description": "Forni elettrici, piani cottura elettrici",
+		"rate": 4.00,
+		"unit": "piece",
+		"consortium": "erion",
+		"effective_date": "2024-01-01"
+	},
+	{
+		"category": "R2",
+		"subcategory": "Cappe aspiranti",
+		"description": "Cappe aspiranti da cucina",
+		"rate": 2.50,
+		"unit": "piece",
+		"consortium": "erion",
+		"effective_date": "2024-01-01"
+	},
+	{
+		"category": "R3",
+		"subcategory": "TV e monitor > 32 pollici",
+		"description": "Televisori e monitor con diagonale > 32 pollici",
+		"rate": 7.00,
+		"unit": "piece",
+		"consortium": "erion",
+		"effective_date": "2024-01-01"
+	},
+	{
+		"category": "R3",
+		"subcategory": "TV e monitor <= 32 pollici",
+		"description": "Televisori e monitor con diagonale <= 32 pollici",
+		"rate": 4.50,
+		"unit": "piece",
+		"consortium": "erion",
+		"effective_date": "2024-01-01"
+	},
+	{
+		"category": "R4",
+		"subcategory": "Piccoli elettrodomestici",
+		"description": "Aspirapolvere, ferri da stiro, tostapane, frullatori",
+		"rate": 0.30,
+		"unit": "piece",
+		"consortium": "erion",
+		"effective_date": "2024-01-01"
+	},
+	{
+		"category": "R4",
+		"subcategory": "Informatica",
+		"description": "PC, notebook, tablet, stampanti",
+		"rate": 0.50,
+		"unit": "piece",
+		"consortium": "erion",
+		"effective_date": "2024-01-01"
+	},
+	{
+		"category": "R4",
+		"subcategory": "Telefonia",
+		"description": "Smartphone, telefoni cordless",
+		"rate": 0.15,
+		"unit": "piece",
+		"consortium": "erion",
+		"effective_date": "2024-01-01"
+	},
+	{
+		"category": "R4",
+		"subcategory": "Audio/Video",
+		"description": "Cuffie, altoparlanti, lettori multimediali",
+		"rate": 0.20,
+		"unit": "piece",
+		"consortium": "erion",
+		"effective_date": "2024-01-01"
+	},
+	{
+		"category": "R4",
+		"subcategory": "Utensili elettrici",
+		"description": "Trapani, seghe, avvitatori elettrici",
+		"rate": 0.40,
+		"unit": "piece",
+		"consortium": "erion",
+		"effective_date": "2024-01-01"
+	},
+	{
+		"category": "R5",
+		"subcategory": "Lampade fluorescenti",
+		"description": "Tubi fluorescenti, lampade a risparmio energetico",
+		"rate": 0.25,
+		"unit": "piece",
+		"consortium": "erion",
+		"effective_date": "2024-01-01"
+	},
+	{
+		"category": "R5",
+		"subcategory": "Lampade LED",
+		"description": "Lampade e lampadine LED",
+		"rate": 0.15,
+		"unit": "piece",
+		"consortium": "erion",
+		"effective_date": "2024-01-01"
+	}
+]

@@ -163,30 +163,12 @@
 	};
 
 	/**
-	 * UI Components initialization
-	 */
-	var UIComponents = {
-		init: function() {
-			this.initTzCheckbox();
-		},
-
-		initTzCheckbox: function() {
-			if ($.fn.tzCheckbox) {
-				$('.icrfw-settings input[type="checkbox"]').tzCheckbox({
-					labels: ['On', 'Off']
-				});
-			}
-		}
-	};
-
-	/**
 	 * Initialize on document ready
 	 */
 	$(document).ready(function() {
 		RateForm.init();
 		QuickEdit.init();
 		ProductTab.init();
-		UIComponents.init();
 	});
 
 })(jQuery);
