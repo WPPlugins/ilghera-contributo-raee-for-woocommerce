@@ -6,11 +6,11 @@
  * Author: ilGhera
  *
  * @package ilghera-contributo-raee-for-woocommerce
- * Version: 1.0.1
- * Stable tag: 1.0.1
+ * Version: 1.0.2
+ * Stable tag: 1.0.2
  * Author URI: https://ilghera.com
  * Requires at least: 6.0
- * Tested up to: 6.8
+ * Tested up to: 7.1
  * WC requires at least: 8.0
  * WC tested up to: 11.0.1
  * Requires PHP: 8.0
@@ -36,7 +36,7 @@ function icrfw_activation() {
 	}
 
 	/* Define constants */
-	define( 'ICRFW_VERSION', '1.0.1' );
+	define( 'ICRFW_VERSION', '1.0.2' );
 	define( 'ICRFW_DIR', plugin_dir_path( __FILE__ ) );
 	define( 'ICRFW_URI', plugin_dir_url( __FILE__ ) );
 	define( 'ICRFW_INCLUDES', ICRFW_DIR . 'includes/' );
