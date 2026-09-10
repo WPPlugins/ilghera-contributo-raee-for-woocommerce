@@ -5,7 +5,7 @@ Tags: woocommerce, raee, weee, eco-contributo, rifiuti elettronici
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -119,6 +119,11 @@ Sì, puoi marcare un prodotto come "Esente da eco-contributo" nelle impostazioni
 8. Bulk action per assegnazione categoria
 
 == Changelog ==
+
+= 1.0.3 =
+Release Date: 10 September 2026
+
+    * Compatibility: WooCommerce 11.1.0
 
 = 1.0.2 =
 Release Date: 20 August 2026
