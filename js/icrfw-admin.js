@@ -126,6 +126,7 @@
 		bindEvents: function() {
 			// Populate quick edit field with current value
 			$('#the-list').on('click', '.editinline', this.populateQuickEdit.bind(this));
+			$('#the-list').on('change', '#edit-_icrfw_category', this.populateSubcategories.bind(this));
 		},
 
 		populateQuickEdit: function(e) {
@@ -133,14 +134,38 @@
 			var postId = $row.attr('id').replace('post-', '');
 			var $categoryBadge = $row.find('.icrfw-category-badge');
 			var category = $categoryBadge.length ? $categoryBadge.data('category') : '';
+			var subcategory = $categoryBadge.length ? $categoryBadge.data('subcategory') : '';
 
 			// Wait for quick edit to load
 			setTimeout(function() {
 				var $quickEdit = $('#edit-' + postId);
 				if ($quickEdit.length) {
 					$quickEdit.find('select[name="_icrfw_category"]').val(category);
+					QuickEdit.populateSubcategories.call($quickEdit.find('select[name="_icrfw_category"]')[0], subcategory);
 				}
 			}, 100);
+		},
+
+		populateSubcategories: function(selected) {
+			var $categorySelect = $(this);
+			var $subcategorySelect = $categorySelect.closest('.inline-edit-col').find('select[name="_icrfw_subcategory"]');
+			var map = $subcategorySelect.data('subcategories') || {};
+			var category = $categorySelect.val();
+
+			if (typeof selected !== 'string') {
+				selected = $subcategorySelect.find('option:selected').val() || '';
+			}
+
+			$subcategorySelect.empty();
+			$subcategorySelect.append($('<option>').val('').text('— Tariffa di categoria —'));
+
+			if (map[category]) {
+				$.each(map[category], function(i, name) {
+					$subcategorySelect.append($('<option>').val(name).text(name));
+				});
+			}
+
+			$subcategorySelect.val(selected || '');
 		}
 	};
 
@@ -153,12 +178,62 @@
 		},
 
 		bindEvents: function() {
-			$('#_icrfw_category').on('change', this.updateRateDisplay.bind(this));
+			$('#_icrfw_category').on('change', this.onCategoryChange.bind(this));
+			$('#_icrfw_subcategory').on('change', this.updateRateDisplay.bind(this));
+		},
+
+		onCategoryChange: function() {
+			var category = $('#_icrfw_category').val();
+			var $subcategory = $('#_icrfw_subcategory');
+			var map = (icrfwData.subcategories || {});
+			var names = map[category] || [];
+
+			$subcategory.empty();
+			$subcategory.append($('<option>').val('').text('— Tariffa di categoria —'));
+			$.each(names, function(i, name) {
+				$subcategory.append($('<option>').val(name).text(name));
+			});
+
+			this.updateRateDisplay();
 		},
 
 		updateRateDisplay: function() {
-			// Rate display will be updated on page reload after save
-			// This could be enhanced with AJAX to show live rate preview
+			var category = $('#_icrfw_category').val();
+			var $display = $('.icrfw-rate-display');
+
+			if (!category || !$display.length) {
+				return;
+			}
+
+			$.post(icrfwData.ajaxURL, {
+				action: 'icrfw_get_rate',
+				nonce: icrfwData.nonce,
+				category: category,
+				subcategory: $('#_icrfw_subcategory').val(),
+				product_id: $display.data('product-id') || 0
+			}, function(response) {
+				if (response.success) {
+					$display.data('rate', response.data.rate);
+					$display.find('.icrfw-rate-value').html(response.data.formatted);
+				}
+			});
+		}
+	};
+
+	/**
+	 * UI Components initialization
+	 */
+	var UIComponents = {
+		init: function() {
+			this.initTzCheckbox();
+		},
+
+		initTzCheckbox: function() {
+			if ($.fn.tzCheckbox) {
+				$('.icrfw-settings input[type="checkbox"]').tzCheckbox({
+					labels: ['On', 'Off']
+				});
+			}
 		}
 	};
 
@@ -169,6 +244,7 @@
 		RateForm.init();
 		QuickEdit.init();
 		ProductTab.init();
+		UIComponents.init();
 	});
 
 })(jQuery);

@@ -1,8 +1,8 @@
 <?php
 /**
- * Rates management class
+ * Rates class
  *
- * Handles CRUD operations for RAEE rates.
+ * Handles read and CRUD operations for RAEE rates.
  *
  * @author ilGhera
  * @package ilghera-contributo-raee-for-woocommerce/includes
@@ -44,16 +44,6 @@ class ICRFW_Rates {
 		'R4' => 'Piccoli elettrodomestici, PC, telefoni',
 		'R5' => 'Lampade, tubi fluorescenti',
 	);
-
-	/**
-	 * The constructor
-	 *
-	 * @return void
-	 */
-	public function __construct() {
-		add_action( 'wp_ajax_icrfw_save_rate', array( $this, 'save_rate_callback' ) );
-		add_action( 'wp_ajax_icrfw_delete_rate', array( $this, 'delete_rate_callback' ) );
-	}
 
 	/**
 	 * Get table name
@@ -124,31 +114,50 @@ class ICRFW_Rates {
 	}
 
 	/**
-	 * Get rates by category
+	 * Get rates by category, optionally filtered by subcategory
 	 *
-	 * @param string $category Category code (R1-R5).
+	 * @param string $category    Category code (R1-R5).
+	 * @param string $subcategory Subcategory name.
 	 *
 	 * @return array
 	 */
-	public static function get_by_category( $category ) {
+	public static function get_by_category( $category, $subcategory = '' ) {
 		global $wpdb;
 
 		$table_name = self::get_table_name();
 		$today      = current_time( 'Y-m-d' );
 
-		$results = $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT * FROM $table_name
-				WHERE category = %s
-				AND (effective_date IS NULL OR effective_date <= %s)
-				AND (expiry_date IS NULL OR expiry_date >= %s)
-				ORDER BY effective_date DESC",
-				$category,
-				$today,
-				$today
-			),
-			ARRAY_A
-		);
+		if ( '' !== $subcategory ) {
+			$results = $wpdb->get_results(
+				$wpdb->prepare(
+					"SELECT * FROM $table_name
+					WHERE category = %s
+					AND subcategory = %s
+					AND (effective_date IS NULL OR effective_date <= %s)
+					AND (expiry_date IS NULL OR expiry_date >= %s)
+					ORDER BY effective_date DESC, id ASC",
+					$category,
+					$subcategory,
+					$today,
+					$today
+				),
+				ARRAY_A
+			);
+		} else {
+			$results = $wpdb->get_results(
+				$wpdb->prepare(
+					"SELECT * FROM $table_name
+					WHERE category = %s
+					AND (effective_date IS NULL OR effective_date <= %s)
+					AND (expiry_date IS NULL OR expiry_date >= %s)
+					ORDER BY effective_date DESC, id ASC",
+					$category,
+					$today,
+					$today
+				),
+				ARRAY_A
+			);
+		}
 
 		return $results ? $results : array();
 	}
@@ -156,12 +165,13 @@ class ICRFW_Rates {
 	/**
 	 * Get rate for a specific category and product
 	 *
-	 * @param string $category   Category code (R1-R5).
-	 * @param int    $product_id Product ID.
+	 * @param string $category    Category code (R1-R5).
+	 * @param int    $product_id  Product ID.
+	 * @param string $subcategory Subcategory name.
 	 *
 	 * @return float
 	 */
-	public static function get_rate_for_category( $category, $product_id = 0 ) {
+	public static function get_rate_for_category( $category, $product_id = 0, $subcategory = '' ) {
 		/* Check for product-specific override first */
 		if ( $product_id ) {
 			$override = get_post_meta( $product_id, '_icrfw_rate_override', true );
@@ -170,7 +180,21 @@ class ICRFW_Rates {
 			}
 		}
 
-		/* Get rate from database */
+		/* Fall back to the product subcategory when not explicitly provided */
+		if ( '' === $subcategory && $product_id ) {
+			$subcategory = get_post_meta( $product_id, '_icrfw_subcategory', true );
+		}
+
+		/* Subcategory-specific rates take precedence over plain category rates */
+		if ( '' !== $subcategory ) {
+			$rates = self::get_by_category( $category, $subcategory );
+
+			if ( ! empty( $rates ) ) {
+				return floatval( $rates[0]['rate'] );
+			}
+		}
+
+		/* Category-wide rates */
 		$rates = self::get_by_category( $category );
 
 		if ( ! empty( $rates ) ) {
@@ -178,6 +202,88 @@ class ICRFW_Rates {
 		}
 
 		return 0.0;
+	}
+
+	/**
+	 * Get distinct subcategory names for a category
+	 *
+	 * @param string $category Category code (R1-R5).
+	 *
+	 * @return array
+	 */
+	public static function get_subcategories( $category ) {
+		global $wpdb;
+
+		$table_name = self::get_table_name();
+
+		$results = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT DISTINCT subcategory FROM $table_name
+				WHERE category = %s
+				AND subcategory IS NOT NULL
+				AND subcategory != ''
+				ORDER BY subcategory ASC",
+				$category
+			)
+		);
+
+		return $results ? $results : array();
+	}
+
+	/**
+	 * Get subcategories map for all categories
+	 *
+	 * @return array
+	 */
+	public static function get_subcategories_map() {
+		$map = array();
+
+		foreach ( array_keys( self::$categories ) as $category ) {
+			$map[ $category ] = self::get_subcategories( $category );
+		}
+
+		return $map;
+	}
+
+	/**
+	 * Register AJAX handlers for rate CRUD
+	 *
+	 * @return void
+	 */
+	public static function init_ajax() {
+		add_action( 'wp_ajax_icrfw_save_rate', array( __CLASS__, 'save_rate_callback' ) );
+		add_action( 'wp_ajax_icrfw_delete_rate', array( __CLASS__, 'delete_rate_callback' ) );
+		add_action( 'wp_ajax_icrfw_get_rate', array( __CLASS__, 'get_rate_callback' ) );
+	}
+
+	/**
+	 * AJAX callback to get the rate for a category and subcategory
+	 *
+	 * @return void
+	 */
+	public static function get_rate_callback() {
+		/* Verify nonce */
+		if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'icrfw-admin-nonce' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Verifica di sicurezza fallita.', 'ilghera-contributo-raee-for-woocommerce' ) ) );
+		}
+
+		/* Verify capability */
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Permessi insufficienti.', 'ilghera-contributo-raee-for-woocommerce' ) ) );
+		}
+
+		$category    = isset( $_POST['category'] ) ? sanitize_text_field( wp_unslash( $_POST['category'] ) ) : '';
+		$subcategory = isset( $_POST['subcategory'] ) ? sanitize_text_field( wp_unslash( $_POST['subcategory'] ) ) : '';
+		$product_id  = isset( $_POST['product_id'] ) ? intval( wp_unslash( $_POST['product_id'] ) ) : 0;
+
+		$rate = '' !== $category ? self::get_rate_for_category( $category, $product_id, $subcategory ) : 0.0;
+
+		wp_send_json_success(
+			array(
+				'rate'      => $rate,
+				'formatted' => wp_strip_all_tags( wc_price( $rate ) ),
+			)
+		);
 	}
 
 	/**
@@ -303,6 +409,90 @@ class ICRFW_Rates {
 	}
 
 	/**
+	 * AJAX callback to save rate
+	 *
+	 * @return void
+	 */
+	public static function save_rate_callback() {
+		/* Verify nonce */
+		if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'icrfw-admin-nonce' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Verifica di sicurezza fallita.', 'ilghera-contributo-raee-for-woocommerce' ) ) );
+		}
+
+		/* Verify capability */
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Permessi insufficienti.', 'ilghera-contributo-raee-for-woocommerce' ) ) );
+		}
+
+		$rate_id = isset( $_POST['rate_id'] ) ? intval( $_POST['rate_id'] ) : 0;
+
+		$data = array(
+			'category'       => isset( $_POST['category'] ) ? sanitize_text_field( wp_unslash( $_POST['category'] ) ) : '',
+			'subcategory'    => isset( $_POST['subcategory'] ) ? sanitize_text_field( wp_unslash( $_POST['subcategory'] ) ) : '',
+			'description'    => isset( $_POST['description'] ) ? sanitize_text_field( wp_unslash( $_POST['description'] ) ) : '',
+			'rate'           => isset( $_POST['rate'] ) ? floatval( wp_unslash( $_POST['rate'] ) ) : 0,
+			'unit'           => isset( $_POST['unit'] ) ? sanitize_text_field( wp_unslash( $_POST['unit'] ) ) : 'piece',
+			'consortium'     => isset( $_POST['consortium'] ) ? sanitize_text_field( wp_unslash( $_POST['consortium'] ) ) : 'erion',
+			'effective_date' => isset( $_POST['effective_date'] ) ? sanitize_text_field( wp_unslash( $_POST['effective_date'] ) ) : '',
+			'expiry_date'    => isset( $_POST['expiry_date'] ) ? sanitize_text_field( wp_unslash( $_POST['expiry_date'] ) ) : '',
+		);
+
+		if ( empty( $data['category'] ) || empty( $data['rate'] ) ) {
+			wp_send_json_error( array( 'message' => __( 'Categoria e tariffa sono obbligatori.', 'ilghera-contributo-raee-for-woocommerce' ) ) );
+		}
+
+		if ( $rate_id > 0 ) {
+			$result = self::update( $rate_id, $data );
+			$action = 'updated';
+		} else {
+			$result = self::add( $data );
+			$action = 'added';
+		}
+
+		if ( $result ) {
+			wp_send_json_success(
+				array(
+					'message' => 'added' === $action ? __( 'Tariffa aggiunta con successo.', 'ilghera-contributo-raee-for-woocommerce' ) : __( 'Tariffa aggiornata con successo.', 'ilghera-contributo-raee-for-woocommerce' ),
+					'action'  => $action,
+				)
+			);
+		} else {
+			wp_send_json_error( array( 'message' => __( 'Errore durante il salvataggio.', 'ilghera-contributo-raee-for-woocommerce' ) ) );
+		}
+	}
+
+	/**
+	 * AJAX callback to delete rate
+	 *
+	 * @return void
+	 */
+	public static function delete_rate_callback() {
+		/* Verify nonce */
+		if ( ! isset( $_POST['nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['nonce'] ) ), 'icrfw-admin-nonce' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Verifica di sicurezza fallita.', 'ilghera-contributo-raee-for-woocommerce' ) ) );
+		}
+
+		/* Verify capability */
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Permessi insufficienti.', 'ilghera-contributo-raee-for-woocommerce' ) ) );
+		}
+
+		$rate_id = isset( $_POST['rate_id'] ) ? intval( wp_unslash( $_POST['rate_id'] ) ) : 0;
+
+		if ( ! $rate_id ) {
+			wp_send_json_error( array( 'message' => __( 'ID tariffa non valido.', 'ilghera-contributo-raee-for-woocommerce' ) ) );
+		}
+
+		$result = self::delete( $rate_id );
+
+		if ( $result ) {
+			wp_send_json_success( array( 'message' => __( 'Tariffa eliminata con successo.', 'ilghera-contributo-raee-for-woocommerce' ) ) );
+		} else {
+			wp_send_json_error( array( 'message' => __( 'Errore durante l\'eliminazione.', 'ilghera-contributo-raee-for-woocommerce' ) ) );
+		}
+	}
+
+	/**
 	 * Get categories
 	 *
 	 * @return array
@@ -345,82 +535,4 @@ class ICRFW_Rates {
 
 		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM $table_name" );
 	}
-
-	/**
-	 * AJAX callback to save rate
-	 *
-	 * @return void
-	 */
-	public function save_rate_callback() {
-		check_ajax_referer( 'icrfw-admin-nonce', 'nonce' );
-
-		if ( ! current_user_can( 'manage_woocommerce' ) ) {
-			wp_send_json_error( array( 'message' => __( 'Permessi insufficienti.', 'icrfw' ) ) );
-		}
-
-		$rate_id = isset( $_POST['rate_id'] ) ? intval( $_POST['rate_id'] ) : 0;
-
-		$data = array(
-			'category'       => isset( $_POST['category'] ) ? sanitize_text_field( wp_unslash( $_POST['category'] ) ) : '',
-			'subcategory'    => isset( $_POST['subcategory'] ) ? sanitize_text_field( wp_unslash( $_POST['subcategory'] ) ) : '',
-			'description'    => isset( $_POST['description'] ) ? sanitize_text_field( wp_unslash( $_POST['description'] ) ) : '',
-			'rate'           => isset( $_POST['rate'] ) ? floatval( $_POST['rate'] ) : 0,
-			'unit'           => isset( $_POST['unit'] ) ? sanitize_text_field( wp_unslash( $_POST['unit'] ) ) : 'piece',
-			'consortium'     => isset( $_POST['consortium'] ) ? sanitize_text_field( wp_unslash( $_POST['consortium'] ) ) : 'erion',
-			'effective_date' => isset( $_POST['effective_date'] ) ? sanitize_text_field( wp_unslash( $_POST['effective_date'] ) ) : '',
-			'expiry_date'    => isset( $_POST['expiry_date'] ) ? sanitize_text_field( wp_unslash( $_POST['expiry_date'] ) ) : '',
-		);
-
-		if ( empty( $data['category'] ) || empty( $data['rate'] ) ) {
-			wp_send_json_error( array( 'message' => __( 'Categoria e tariffa sono obbligatori.', 'icrfw' ) ) );
-		}
-
-		if ( $rate_id > 0 ) {
-			$result = self::update( $rate_id, $data );
-			$action = 'updated';
-		} else {
-			$result = self::add( $data );
-			$action = 'added';
-		}
-
-		if ( $result ) {
-			wp_send_json_success(
-				array(
-					'message' => 'added' === $action ? __( 'Tariffa aggiunta con successo.', 'icrfw' ) : __( 'Tariffa aggiornata con successo.', 'icrfw' ),
-					'action'  => $action,
-				)
-			);
-		} else {
-			wp_send_json_error( array( 'message' => __( 'Errore durante il salvataggio.', 'icrfw' ) ) );
-		}
-	}
-
-	/**
-	 * AJAX callback to delete rate
-	 *
-	 * @return void
-	 */
-	public function delete_rate_callback() {
-		check_ajax_referer( 'icrfw-admin-nonce', 'nonce' );
-
-		if ( ! current_user_can( 'manage_woocommerce' ) ) {
-			wp_send_json_error( array( 'message' => __( 'Permessi insufficienti.', 'icrfw' ) ) );
-		}
-
-		$rate_id = isset( $_POST['rate_id'] ) ? intval( $_POST['rate_id'] ) : 0;
-
-		if ( ! $rate_id ) {
-			wp_send_json_error( array( 'message' => __( 'ID tariffa non valido.', 'icrfw' ) ) );
-		}
-
-		$result = self::delete( $rate_id );
-
-		if ( $result ) {
-			wp_send_json_success( array( 'message' => __( 'Tariffa eliminata con successo.', 'icrfw' ) ) );
-		} else {
-			wp_send_json_error( array( 'message' => __( 'Errore durante l\'eliminazione.', 'icrfw' ) ) );
-		}
-	}
 }
-
-new ICRFW_Rates();
