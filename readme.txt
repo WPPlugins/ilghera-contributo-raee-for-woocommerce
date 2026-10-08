@@ -4,9 +4,9 @@ Donate link: https://www.ilghera.com/
 Tags: woocommerce, raee, weee, eco-fee, electronic waste, italy
 Requires at least: 6.0
 Tested up to: 7.1
-WC tested up to: 11.1.2
+WC tested up to: 11.2.0
 Requires PHP: 8.0
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -119,6 +119,11 @@ Yes, you can mark a product as "Exempt from eco-fee" in the product settings.
 8. Bulk action for category assignment
 
 == Changelog ==
+
+= 1.0.5 =
+Release Date: 8 October 2026
+
+    * Compatibility: WooCommerce 11.2.0
 
 = 1.0.4 =
 Release Date: 24 September 2026
