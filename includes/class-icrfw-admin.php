@@ -12,6 +12,32 @@
 
 defined( 'ABSPATH' ) || exit;
 
+if ( ! function_exists( 'icrfw_ilghera_url' ) ) {
+
+	/**
+	 * Indirizzo di una pagina prodotto su ilghera.com: lingua dell'utente e tracciamento.
+	 *
+	 * @param string $slug     lo slug del prodotto, uguale nelle due lingue.
+	 * @param string $campaign utm_campaign: settings (upgrade) o license (rinnovo).
+	 *
+	 * @return string
+	 */
+	function icrfw_ilghera_url( $slug, $campaign = 'settings' ) {
+
+		$locale = function_exists( 'get_user_locale' ) ? get_user_locale() : get_locale();
+		$path   = ( 0 === strpos( $locale, 'it' ) ) ? 'it/prodotto' : 'product';
+
+		return add_query_arg(
+			array(
+				'utm_source'   => 'wp-plugin',
+				'utm_medium'   => 'ilghera-contributo-raee-for-woocommerce',
+				'utm_campaign' => $campaign,
+			),
+			'https://www.ilghera.com/' . $path . '/' . $slug . '/'
+		);
+	}
+}
+
 /**
  * ICRFW_Admin class
  *
@@ -425,7 +451,7 @@ class ICRFW_Admin {
 			</div>
 
 			<div class="icrfw-premium-cta">
-				<a href="https://www.ilghera.com/product/contributo-raee-for-wc-premium/" target="_blank" class="button button-primary button-hero">
+				<a href="<?php echo esc_url( icrfw_ilghera_url( 'contributo-raee-for-wc-premium', 'settings' ) ); ?>" target="_blank" class="button button-primary button-hero">
 					<?php esc_html_e( 'Acquista Premium', 'ilghera-contributo-raee-for-woocommerce' ); ?>
 				</a>
 				<p class="description">
